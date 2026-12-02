@@ -1,46 +1,34 @@
-document.getElementById("textForm").addEventListener("submit", async function (event) {
+const form = document.getElementById('textForm');
+const input = document.getElementById('textInput');
+const output = document.getElementById('generatedText');
+const button = document.getElementById('generateBtn');
+
+form.addEventListener('submit', async event => {
     event.preventDefault();
-
-    const textInput = document.getElementById("textInput").value.trim();
-    const resultDiv = document.getElementById("generatedText");
-
-    if (textInput === "") {
-        M.toast({ html: "Please enter some text!" });
+    if (button.disabled) return;
+    const prompt = input.value.trim();
+    if (!prompt || prompt.length > 8000) {
+        M.toast({ html: 'Enter a prompt of 1–8000 characters.' });
         return;
     }
-
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-
-    const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${apiKey}`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                contents: [
-                    {
-                        parts: [
-                            { text: textInput },
-                        ],
-                    },
-                ],
-            }),
-        }
-    );
-
-    if (response.ok) {
+    button.disabled = true;
+    output.textContent = 'Generating text...';
+    try {
+        const response = await fetch('/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt })
+        });
         const data = await response.json();
-        displayResult(data, resultDiv);
-    } else {
-        M.toast({ html: "Error generating text!" });
-        resultDiv.innerHTML = "";
+        if (!response.ok || typeof data.text !== 'string') {
+            output.textContent = data.error || 'Unable to generate text.';
+            return;
+        }
+        output.style.whiteSpace = 'pre-wrap';
+        output.textContent = data.text.replace(/\*{2}/g, '');
+    } catch {
+        output.textContent = 'Unable to connect. Please try again.';
+    } finally {
+        button.disabled = false;
     }
 });
-
-function displayResult(data, resultDiv) {
-    const generatedText = data.candidates[0].content.parts[0].text.replace(/\*{2}/g, ''); // Remove double asterisks
-
-    resultDiv.innerHTML = `<p>${generatedText}</p>`; // Display generated text
-}
