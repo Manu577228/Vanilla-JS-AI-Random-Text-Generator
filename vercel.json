@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "buildCommand": "mkdir -p public && cp index.html index.js style.css public/",
+  "outputDirectory": "public",
+  "functions": {
+    "api/generate.js": {
+      "maxDuration": 60
+    }
+  }
+}

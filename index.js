@@ -19,6 +19,10 @@ form.addEventListener('submit', async event => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt })
         });
+        if (!(response.headers.get('content-type') || '').includes('application/json')) {
+            output.textContent = 'Backend returned HTTP ' + response.status + ' instead of JSON. Check deployment routing.';
+            return;
+        }
         const data = await response.json();
         if (!response.ok || typeof data.text !== 'string') {
             output.textContent = data.error || 'Unable to generate text.';
