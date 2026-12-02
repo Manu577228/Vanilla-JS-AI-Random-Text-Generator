@@ -7,7 +7,7 @@
 A lightweight full-stack AI application built with **Vanilla JavaScript, HTML5, CSS3 and Node.js** — without a frontend framework or external npm dependencies.
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-F7DF1E?logo=javascript&logoColor=black)
-![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?logo=node.js&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-26.x-339933?logo=node.js&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-4.0_Hydrogen-4285F4?logo=google&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
@@ -92,7 +92,7 @@ AI-generated content may contain mistakes. Review responses before using them in
 | UI components | Materialize CSS 1.0.0 | Form styling, button effects and validation toasts |
 | Typography | Google Fonts / Poppins | Interface typography |
 | Client logic | Vanilla JavaScript ES modules | Event handling, validation, asynchronous requests and rendering |
-| Server | Node.js 22.13+ | HTTP routing, static asset serving and API integration |
+| Server | Node.js 26.x | HTTP routing, static asset serving and API integration |
 | AI service | Google Gemini REST API | Natural-language text generation |
 | Configuration | Environment variables | API credentials, model, port and host |
 | Version control | Git and GitHub | Source management and collaboration |
@@ -165,7 +165,7 @@ A local `.env` file is created during setup and intentionally excluded from vers
 
 ### Prerequisites
 
-- Node.js **22.13 or newer** (a supported LTS release is recommended).
+- Node.js **26.x** (a supported LTS release is recommended).
 - npm, included with Node.js.
 - Git.
 - A valid Gemini API key with access to the configured model.
@@ -503,7 +503,7 @@ This diagnostic avoids printing the API key. A successful HTTP 200 indicates the
 | Upstream HTTP 503 | Temporary upstream unavailability or capacity issue | Retry later and test Gemini directly |
 | EADDRINUSE | Port already in use | Stop the conflicting process or change PORT |
 | GH013 push protection | Secret present in Git commit | Remove the secret from commit history and rotate the key |
-| Node option not recognized | Unsupported Node.js version | Upgrade to Node.js 22.13+ |
+| Node option not recognized | Unsupported Node.js version | Upgrade to Node.js 26.x |
 
 Do not use a static file preview or VS Code Live Server in place of the Node.js server. The frontend expects the same origin to provide the generation endpoint.
 
@@ -518,7 +518,7 @@ Before deploying publicly:
 1. Add authentication, rate limiting and usage controls.
 2. Configure the host's private environment settings with GEMINI_API_KEY and GEMINI_MODEL.
 3. Set HOST to 0.0.0.0 where required by the hosting provider.
-4. Use the platform-assigned PORT and Node.js 22.13+.
+4. Use the platform-assigned PORT and Node.js 26.x.
 5. Configure the start command as npm start.
 6. Verify HTTPS, error handling, quota monitoring and secret isolation.
 
