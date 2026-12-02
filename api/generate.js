@@ -23,8 +23,8 @@ export default async function generate(req, res) {
     }
     const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
     if (!prompt || prompt.length > 8000) return json(res, 400, { error: 'Enter a prompt of 1–8000 characters.' });
-    const key = process.env.GEMINI_API_KEY;
-    const model = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+    const key = process.env.GEMINI_API_KEY?.trim();
+    const model = (process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen').replace(/^models\//, '');
     if (!key) return json(res, 503, { error: 'Gemini API key is not configured on the server.' });
     try {
         const response = await fetch(
@@ -40,7 +40,12 @@ export default async function generate(req, res) {
             const failure = await response.json().catch(() => ({}));
             const reason = failure.error?.details?.find(detail => typeof detail.reason === 'string')?.reason;
             const safeReason = typeof reason === 'string' && /^[A-Z0-9_]{1,80}$/.test(reason) ? reason : '';
-            console.error('Gemini HTTP status:', response.status, safeReason);
+            const upstreamMessage = typeof failure.error?.message === 'string' ? failure.error.message : '';
+            const safeMessage = upstreamMessage.split(key).join('[redacted]')
+                .replace(/AIza[\w-]+/g, '[redacted]')
+                .replace(/https?:\/\/[^\s]+/g, '[URL redacted]')
+                .replace(/[\r\n]/g, ' ').slice(0, 400);
+            console.error('Gemini HTTP status:', response.status, safeReason, safeMessage);
             const messages = { 400: 'Gemini rejected the request. Check API key and model configuration.', 401: 'Gemini authentication failed.', 403: 'Gemini access denied. Check API key permissions.', 404: 'Gemini model not found or unavailable.', 429: 'Gemini quota or rate limit exceeded.', 503: 'Gemini is temporarily unavailable.' };
             return json(res, response.status === 429 ? 429 : 502, { error: (messages[response.status] || 'Gemini request failed.') + ' (HTTP ' + response.status + (safeReason ? ', ' + safeReason : '') + ')' });
         }
