@@ -30,7 +30,7 @@ Edit the local `.env` file:
 
 ```dotenv
 GEMINI_API_KEY=your_actual_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-4-hydrogen
 PORT=3000
 ```
 

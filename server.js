@@ -43,7 +43,7 @@ const server = createServer(async (req, res) => {
     const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
     if (!prompt || prompt.length > 8000) return json(res, 400, { error: 'Enter a prompt of 1–8000 characters.' });
     const key = process.env.GEMINI_API_KEY;
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const model = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
     if (!key) return json(res, 503, { error: 'Gemini API key is not configured on the server.' });
     try {
         const response = await fetch(
