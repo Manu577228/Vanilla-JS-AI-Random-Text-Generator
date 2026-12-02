@@ -32,13 +32,17 @@ export default async function generate(req, res) {
             {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 2048 } }),
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
                 signal: AbortSignal.timeout(30000)
             }
         );
         if (!response.ok) {
-            console.error('Gemini HTTP status:', response.status);
-            return json(res, response.status === 429 ? 429 : 502, { error: 'Gemini request failed. Check model availability, API key and quota.' });
+            const failure = await response.json().catch(() => ({}));
+            const reason = failure.error?.details?.find(detail => typeof detail.reason === 'string')?.reason;
+            const safeReason = typeof reason === 'string' && /^[A-Z0-9_]{1,80}$/.test(reason) ? reason : '';
+            console.error('Gemini HTTP status:', response.status, safeReason);
+            const messages = { 400: 'Gemini rejected the request. Check API key and model configuration.', 401: 'Gemini authentication failed.', 403: 'Gemini access denied. Check API key permissions.', 404: 'Gemini model not found or unavailable.', 429: 'Gemini quota or rate limit exceeded.', 503: 'Gemini is temporarily unavailable.' };
+            return json(res, response.status === 429 ? 429 : 502, { error: (messages[response.status] || 'Gemini request failed.') + ' (HTTP ' + response.status + (safeReason ? ', ' + safeReason : '') + ')' });
         }
         const data = await response.json();
         const text = data.candidates?.[0]?.content?.parts?.filter(part => !part.thought && typeof part.text === 'string').map(part => part.text).join('');
